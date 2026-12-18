@@ -103,9 +103,9 @@ const userLoader = new BatchFlight<number, User>(
 
 const user = await userLoader.load(userId);
 const results = await userLoader.loadMany([1, 2, 3]); // Array<User | Error>
-userLoader.pendingCount; // deduplicated keys currently queued
-userLoader.flush();      // triggers batch without awaiting batchFn; callers still await load()/loadMany()
-userLoader.clear();      // rejects queued waiters, returns deduplicated queued key count (does not abort running batchFn)
+userLoader.pendingCount; // deduplicated keys across current window and FIFO waiting batches
+userLoader.flush();      // triggers batch (or enqueues FIFO if active >= maxConcurrentBatches) without awaiting batchFn
+userLoader.clear();      // rejects queued/waiting callers, returns count (does not abort running batchFn)
 ```
 
 ## Exported TypeScript Contracts
@@ -161,6 +161,7 @@ interface ShieldOptions<T> extends FlightOptions<T> {
 
 interface BatchOptions<K> {
   maxBatchSize?: number;
+  maxConcurrentBatches?: number;
   maxWindowMs?: number;
   keySerializer?: (key: K) => string;
   timeoutMs?: number;

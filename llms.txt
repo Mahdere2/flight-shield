@@ -67,10 +67,10 @@ import type {
 - `batchFn: (keys: readonly K[], signal: AbortSignal) => Promise<ReadonlyArray<V | Error> | ReadonlyMap<K, V | Error>>`
 - `load(key: K): Promise<V>`
 - `loadMany(keys: readonly K[]): Promise<Array<V | Error>>` (empty `[]` short-circuits to `[]` without timer or `batchFn` call)
-- `pendingCount: number` (getter for deduplicated unique keys currently queued)
-- `flush(): void` (cancels timer and triggers batch immediately without awaiting `batchFn`; callers still await `load()`/`loadMany()`)
-- `clear(reason?: unknown): number` (cancels timer, rejects queued waiters, returns deduplicated unique-key count for queued entries only; does not abort an already-running `batchFn`)
-- `BatchOptions<K>`: `{ maxBatchSize?: number; maxWindowMs?: number; keySerializer?: (key: K) => string; timeoutMs?: number }` (defaults `50`, `10`, `serializeKey`).
+- `pendingCount: number` (getter for queued unique keys across waiting batches and the current window, excluding active work)
+- `flush(): void` (ends the current window and dispatches immediately or queues FIFO if `active >= maxConcurrentBatches`, without awaiting `batchFn`)
+- `clear(reason?: unknown): number` (cancels timer, rejects queued/waiting entries, returns cleared count without aborting an already-running `batchFn`)
+- `BatchOptions<K>`: `{ maxBatchSize?: number; maxConcurrentBatches?: number; maxWindowMs?: number; keySerializer?: (key: K) => string; timeoutMs?: number }` (defaults `50`, unbounded, `10`, `serializeKey`).
 - Invariant: `Array` returns must match `keys.length` (else whole batch rejects). `Map` keys are matched via `keySerializer`. Missing `Map` keys reject only that item (`load()` rejects; `loadMany()` yields `Error`).
 
 ### 4. serializeKey (`serializeKey(input: unknown): string`)
