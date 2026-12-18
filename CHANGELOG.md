@@ -5,6 +5,33 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [3.4.5] — 2026-12-18
+
+### Added
+
+- **`BatchFlight` lifecycle helpers ([#12](https://github.com/mayankcodes-dev/flight-shield/pull/12), closes [#7](https://github.com/mayankcodes-dev/flight-shield/issues/7), thanks [@Divyanshgupta2580](https://github.com/Divyanshgupta2580)):**
+  - Exposed `readonly pendingCount` getter returning the number of deduplicated keys currently queued in the active batch window.
+  - Promoted `flush()` to a public method so callers can drain the pending batch window immediately without waiting for `maxWindowMs`.
+  - Added `clear(reason?)` to cancel queued batch timers and reject pending callers cleanly during graceful shutdown, returning the number of cleared keys.
+
+### Documentation
+
+- **Prometheus metrics recipe ([#11](https://github.com/mayankcodes-dev/flight-shield/pull/11), closes [#10](https://github.com/mayankcodes-dev/flight-shield/issues/10), thanks [@Tejaa11](https://github.com/Tejaa11)):** Documented a complete `prom-client` observability recipe in `README.md` tracking `StampedeShield.getOrSetWithMeta()` cache hits/stale hits/misses, background XFetch/SWR revalidations, `cacheError` fallbacks, and shared `SingleFlight` caller counts.
+- **Testing & contribution guide updates ([#18](https://github.com/mayankcodes-dev/flight-shield/pull/18)):** Updated `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, and `.github/pull_request_template.md` for `test:unit`, `test:integration`, `test:coverage`, and PR verification requirements.
+
+### Testing & CI
+
+- **Structured Vitest unit & integration framework ([#18](https://github.com/mayankcodes-dev/flight-shield/pull/18)):**
+  - Configured separate `unit` (`test/unit/*.test.ts`) and `integration` (`test/integration/*.test.ts`) Vitest projects in `vitest.config.ts` with `@vitest/coverage-v8` thresholds across all modules.
+  - Added per-module unit suites covering `utils`, `serializer`, `singleflight`, `shield`, `redis`, `batch`, and barrel exports, plus integration suites for loopback `node:http` + `fetch`, stateful TTL Redis adapters (`node-redis`, `ioredis`, Upstash), cross-primitive `BatchFlight` + `StampedeShield`, and built ESM/CJS exports + runnable examples + clean timer exit.
+  - Added `typecheck`, `test:unit`, `test:integration`, and `test:coverage` scripts and enforced them across Node.js 20, 22, and 24 in `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
+
+### Maintenance
+
+- Updated `actions/checkout` from v5 to v7 ([#1](https://github.com/mayankcodes-dev/flight-shield/pull/1)), `actions/setup-node` from v6 to v7 ([#13](https://github.com/mayankcodes-dev/flight-shield/pull/13)), `vitest` from `5.1.0` to `5.1.2` ([#3](https://github.com/mayankcodes-dev/flight-shield/pull/3)), and `@types/node` from `26.6.6` to `26.6.11` ([#6](https://github.com/mayankcodes-dev/flight-shield/pull/6)), and added `.github/dependabot.yml` ignore/grouping rules.
+
+---
+
 ## [3.4.4] — 2026-12-04
 
 ### Documentation
@@ -230,6 +257,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+[3.4.5]: https://github.com/mayankcodes-dev/flight-shield/compare/v3.4.4...v3.4.5
 [3.4.4]: https://github.com/mayankcodes-dev/flight-shield/compare/v3.4.3...v3.4.4
 [3.4.3]: https://github.com/mayankcodes-dev/flight-shield/compare/v3.4.2...v3.4.3
 [3.4.2]: https://github.com/mayankcodes-dev/flight-shield/compare/v3.4.1...v3.4.2

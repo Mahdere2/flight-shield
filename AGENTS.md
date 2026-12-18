@@ -188,7 +188,7 @@ declare class BatchFlight<K, V> {
 ## Package Metadata
 
 - **Name:** `flight-shield`
-- **Version:** 3.4.4
+- **Version:** 3.4.5
 - **License:** MIT
 - **Node.js:** >= 20.0.0
 - **Dependencies:** 0 runtime dependencies
